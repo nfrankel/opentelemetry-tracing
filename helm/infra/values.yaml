@@ -1,0 +1,93 @@
+opentelemetry-collector:
+  image:
+    repository: "otel/opentelemetry-collector-k8s"
+  fullnameOverride: collector
+  enabled: true
+  mode: deployment
+  serviceAccount:
+    create: false
+  clusterRole:
+    name: collector-infra
+    clusterRoleBinding:
+      name: collector-infra
+  ports:
+    jaeger-compact:
+      enabled: false
+    jaeger-thrift:
+      enabled: false
+    jaeger-grpc:
+      enabled: false
+    zipkin:
+      enabled: false
+  config:
+    processors:
+      batch: {}
+    exporters:
+      debug:
+        sampling_initial: 1
+        sampling_thereafter: 50
+      otlp_grpc:
+        endpoint: jaeger:4317
+        tls:
+          insecure: true
+    service:
+      pipelines:
+        traces:
+          receivers: ["otlp"]
+          processors: ["batch"]
+          exporters: ["otlp_grpc"]
+
+traefik:
+  fullnameOverride: traefik
+  deployment:
+    replicas: 1
+  gateway:
+    enabled: false
+  rbac:
+    enabled: true
+  ports:
+    web:
+      nodePort: 30080
+  tracing:
+    otlp:
+      enabled: true
+      grpc:
+        enabled: true
+        endpoint: collector:4317
+        insecure: true
+
+valkey:
+  architecture: standalone
+  fullnameOverride: valkey
+  auth:
+    enabled: false
+  primary:
+    kind: Deployment
+    persistence:
+      enabled: false
+
+jaeger:
+  fullnameOverride: jaeger
+  provisionDataStore:
+    cassandra: false
+  allInOne:
+    enabled: true
+  storage:
+    type: memory
+  agent:
+    enabled: false
+  collector:
+    enabled: false
+  query:
+    enabled: false
+  # Jaeger v2 self-traces its query service, which shows up as a `jaeger`
+  # service in the dashboard. `--set` merges over the embedded all-in-one
+  # default (used when no --config is passed), so this stays a one-line
+  # delta instead of a full config copy that must track image versions.
+  # Documented switch: docs/adr/006 in the jaeger repo (enable_tracing).
+  # NOTE: the OTEL_TRACES_SAMPLER env suggested by the chart does NOT work
+  # for this (jtracer only reads it for "jaeger_remote").
+  # The chart nests container settings under an inner `jaeger:` key.
+  jaeger:
+    args:
+      - --set=extensions.jaeger_query.enable_tracing=false
