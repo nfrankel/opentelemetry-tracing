@@ -29,10 +29,17 @@ apps:
 
 opentelemetry-collector:
   image:
+    # No tag: the image must track the chart's appVersion (0.165.0 for
+    # chart 0.183.2). The chart's default config contains a
+    # service.telemetry.resource.attributes list that older collectors
+    # (e.g. 0.149.0) cannot decode and crash-loop at startup.
     repository: "otel/opentelemetry-collector-k8s"
   fullnameOverride: collector
   enabled: true
   mode: deployment
+  presets:
+    kubernetesAttributes:
+      enabled: true
   serviceAccount:
     create: false
   clusterRole:
@@ -55,7 +62,9 @@ opentelemetry-collector:
       debug:
         sampling_initial: 1
         sampling_thereafter: 50
-      otlp_grpc:
+      # The jaeger v2 chart exposes OTLP on its single `jaeger` service; the
+      # v1 chart's separate jaeger-collector service no longer exists.
+      otlp:
         endpoint: jaeger.infra.svc.cluster.local:4317
         tls:
           insecure: true
@@ -64,7 +73,7 @@ opentelemetry-collector:
         traces:
           receivers: ["otlp"]
           processors: ["batch"]
-          exporters: ["otlp_grpc"]
+          exporters: ["otlp"]
 
 postgresql:
   fullnameOverride: postgres
@@ -90,3 +99,7 @@ opentelemetry-operator:
       enabled: false
     autoGenerateCert:
       enabled: true
+      # Default is true: it rotates the webhook CA on every upgrade, and the
+      # Instrumentation CR is applied seconds later, before the operator pod
+      # serves the new certificate -> x509: certificate signed by unknown authority
+      recreate: false
