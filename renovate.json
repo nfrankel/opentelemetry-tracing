@@ -19,7 +19,9 @@
   "customManagers": [
     {
       "customType": "regex",
-      "fileMatch": ["^helm/.+/values\\.yaml$"],
+      "managerFilePatterns": [
+        "/^helm/.+/values\\.yaml$/"
+      ],
       "matchStrings": [
         "repository: \"(?<depName>[^\"]+)\"\\s+tag: \"(?<currentValue>[^\"]+)\""
       ],
