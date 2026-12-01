@@ -7,6 +7,6 @@ dependencies:
   version: 18.12.28
 - name: opentelemetry-operator
   repository: https://open-telemetry.github.io/opentelemetry-helm-charts
-  version: 0.129.3
-digest: sha256:f34e541d47c438b66b627409d0757bee60ac22f3983ee90be67865c1066bb0fc
-generated: "2026-11-29T11:28:54.186822701Z"
+  version: 0.130.0
+digest: sha256:e4839e74223f0c029cca5fe2c306af7af73972cc54b317d061af41fa8c5228a0
+generated: "2026-12-01T04:13:29.557991948Z"
