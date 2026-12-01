@@ -23,5 +23,5 @@ dependencies:
     version: "18.12.28"
     repository: https://charts.bitnami.com/bitnami
   - name: opentelemetry-operator
-    version: "0.129.3"
+    version: "0.130.0"
     repository: https://open-telemetry.github.io/opentelemetry-helm-charts
