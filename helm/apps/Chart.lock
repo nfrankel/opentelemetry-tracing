@@ -4,9 +4,9 @@ dependencies:
   version: 0.183.2
 - name: postgresql
   repository: https://charts.bitnami.com/bitnami
-  version: 18.12.28
+  version: 18.12.32
 - name: opentelemetry-operator
   repository: https://open-telemetry.github.io/opentelemetry-helm-charts
   version: 0.129.3
-digest: sha256:f34e541d47c438b66b627409d0757bee60ac22f3983ee90be67865c1066bb0fc
-generated: "2026-11-29T11:28:54.186822701Z"
+digest: sha256:261d075f5a6995c2f9c613168c1b354fbef9c3b85f3b494e822f719b04c6d509
+generated: "2026-12-06T02:59:32.582186957Z"
